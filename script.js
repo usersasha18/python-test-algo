@@ -58,6 +58,9 @@ function renderQuestion() {
   if (!question) return;
   state.selected = null;
   state.checked = false;
+  quizCard.classList.remove('has-selection', 'is-checked', 'is-incorrect');
+  $('.question-state').textContent = question.kind === 'code' ? 'напиши и проверь' : 'решай спокойно';
+  $('.progress-check').textContent = state.index === 0 ? '○' : '◌';
   questionNumber.textContent = `Вопрос ${String(state.index + 1).padStart(2, '0')}`;
   topicPill.textContent = question.label;
   questionTitle.textContent = question.prompt;
@@ -97,6 +100,7 @@ function selectAnswer(index) {
     button.setAttribute('aria-checked', String(selected));
   });
   nextButton.disabled = false;
+  quizCard.classList.add('has-selection');
 }
 
 function checkCode() {
@@ -123,6 +127,9 @@ function checkCode() {
     playTone(false);
   }
   streakValue.textContent = state.streak;
+  quizCard.classList.toggle('is-checked', passed);
+  quizCard.classList.toggle('is-incorrect', !passed);
+  $('.question-state').textContent = passed ? 'готово' : 'попробуй ещё';
   updateProgress();
 }
 
@@ -147,6 +154,10 @@ function checkAnswer() {
     feedback.className = 'feedback error';
   }
   streakValue.textContent = state.streak;
+  quizCard.classList.toggle('is-checked', isCorrect);
+  quizCard.classList.toggle('is-incorrect', !isCorrect);
+  $('.question-state').textContent = isCorrect ? 'готово' : 'разберём дальше';
+  $('.progress-check').textContent = isCorrect ? '✓' : '↗';
   playTone(isCorrect);
   nextButton.innerHTML = state.index === state.questions.length - 1 ? 'Узнать результат <span>→</span>' : 'Следующий вопрос <span>→</span>';
   updateProgress();
@@ -166,4 +177,89 @@ function showResult() {
   $('#score-value').textContent = state.score;
   const percent = state.score / state.questions.length;
   $('#result-title').textContent = percent >= .8 ? 'Супер результат!' : percent >= .5 ? 'Хорошая попытка!' : 'Продолжай пробовать!';
-  $('#result-message').textContent = percent >= .8 ? 'Ты уже уверенно ориентируешься в основах Python
+  $('#result-message').textContent = percent >= .8 ? 'Ты уже уверенно ориентируешься в основах Python.' : 'Ошибки — это подсказки для следующего раунда. Повтори темы и попробуй ещё раз!';
+}
+
+function nextQuestion() {
+  if (!state.checked) {
+    const question = state.questions[state.index];
+    if (question.kind === 'code') {
+      checkCode();
+    } else {
+      checkAnswer();
+    }
+    return;
+  }
+  if (state.index === state.questions.length - 1) {
+    showResult();
+    return;
+  }
+  state.index += 1;
+  renderQuestion();
+}
+
+function setTopic(topic) {
+  $$('.topic-button').forEach((button) => button.classList.toggle('is-active', button.dataset.topic === topic));
+  state.questions = topic === 'all' ? [...questions] : questions.filter((question) => question.topic === topic);
+  state.index = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.mistakes = [];
+  quizCard.hidden = false;
+  resultCard.hidden = true;
+  renderQuestion();
+}
+
+function restart() {
+  state.questions = [...questions];
+  state.index = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.mistakes = [];
+  quizCard.hidden = false;
+  resultCard.hidden = true;
+  $$('.topic-button').forEach((button) => button.classList.toggle('is-active', button.dataset.topic === 'all'));
+  renderQuestion();
+}
+
+function reviewMistakes() {
+  if (!state.mistakes.length) {
+    $('#result-message').textContent = 'Ошибок нет — ты ответил правильно на все вопросы!';
+    return;
+  }
+  const firstMistake = state.mistakes[0];
+  state.questions = [firstMistake.question];
+  state.index = 0;
+  state.score = 0;
+  state.mistakes = [];
+  quizCard.hidden = false;
+  resultCard.hidden = true;
+  renderQuestion();
+}
+
+$$('.topic-button').forEach((button) => button.addEventListener('click', () => setTopic(button.dataset.topic)));
+nextButton.addEventListener('click', nextQuestion);
+runCodeButton.addEventListener('click', checkCode);
+codeEditor.addEventListener('input', () => {
+  if (!state.checked) {
+    codeResult.hidden = true;
+    codeResult.textContent = '';
+  }
+});
+codeEditor.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    const start = codeEditor.selectionStart;
+    const end = codeEditor.selectionEnd;
+    codeEditor.setRangeText('    ', start, end, 'end');
+  }
+});
+$('#restart-button').addEventListener('click', restart);
+$('#review-button').addEventListener('click', reviewMistakes);
+soundToggle.addEventListener('click', () => {
+  state.sound = !state.sound;
+  soundToggle.classList.toggle('is-on', state.sound);
+  soundToggle.setAttribute('aria-label', state.sound ? 'Выключить звуки' : 'Включить звуки');
+});
+
+renderQuestion();

@@ -24,17 +24,30 @@
 
     <main id="top">
       <section class="intro container">
-        <div>
-          <p class="kicker"><span class="status-dot"></span> Уровень: первый код</p>
-          <h1 class="header-title">Проверь, как ты<br><em>дружишь с Python</em></h1>
-          <p class="intro-text">Небольшой квест по темам, которые вы уже прошли. Читай внимательно, выбирай ответ и собирай звёзды!</p>
+        <div class="intro-copy">
+          <p class="kicker"><span class="status-dot"></span> Python-практика · уровень 01</p>
+          <h1 class="header-title">Маленький шаг.<br><em>Большой код.</em></h1>
+          <p class="intro-text">Разомнись на коротких задачах, проверь знакомые команды и собери свой первый набор Python-навыков.</p>
+          <a class="start-link" href="#quiz-card">Начать тренировку <span aria-hidden="true">↓</span></a>
         </div>
-        
+        <div class="intro-code" aria-label="Пример кода Python">
+          <div class="code-window-top"><span><i></i><i></i><i></i></span><small>first_steps.py</small><b>•••</b></div>
+          <pre><code><span class="code-purple">for</span> step <span class="code-purple">in</span> <span class="code-blue">range</span>(<span class="code-yellow">3</span>):
+    <span class="code-blue">print</span>(<span class="code-green">"Пробую!"</span>)
+
+<span class="code-comment"># готов к следующей задаче?</span></code></pre>
+          <div class="code-window-foot"><span class="terminal-dot"></span> Python готов <span class="code-cursor">▍</span></div>
+        </div>
+      </section> 
+      <section class="mission-strip container" aria-label="Твоя миссия">
+        <div class="mission-label"><span>✳</span><div><small>ТВОЯ МИССИЯ</small><strong>Понять код, а не угадать ответ</strong></div></div>
+        <div class="mission-stats"><span><b>13</b> задач</span><span class="stat-divider"></span><span><b>5</b> тем</span><span class="stat-divider"></span><span><b>∞</b> попыток</span></div>
       </section>
 
       <section class="quiz-layout container" aria-label="Тест по Python">
         <aside class="sidebar">
           <div class="progress-card">
+            <div class="progress-heading"><span>Сегодня</span><span class="progress-check">○</span></div>
             <div class="progress-top"><span>Твой прогресс</span><strong id="progress-label">0 / 13</strong></div>
             <div class="progress-track"><span id="progress-bar"></span></div>
             <p id="progress-message">Начнём маленький квест?</p>
@@ -48,11 +61,12 @@
             <button class="topic-button" type="button" data-topic="turtle"><span>⌁</span> Turtle <b>2</b></button>
             <button class="topic-button" type="button" data-topic="functions"><span>ƒ</span> Функции <b>2</b></button>
           </nav>
-          <div class="tip-card"><span>💡</span><div><strong>Подсказка</strong><p>Ошибаться нормально — так код учится вместе с тобой.</p></div></div>
+          <div class="tip-card"><span>?</span><div><strong>Подсказка</strong><p>Ошибаться нормально — так код учится вместе с тобой.</p></div></div>
+          <div class="shortcut-card"><span>⌘</span><div><strong>Маленький секрет</strong><p>Нажми Tab в редакторе — появится отступ.</p></div></div>
         </aside>
 
         <section class="quiz-card" id="quiz-card">
-          <div class="quiz-meta"><span class="question-number" id="question-number">Вопрос 01</span><span class="topic-pill" id="topic-pill">Основы</span></div>
+          <div class="quiz-meta"><span class="question-number" id="question-number">Вопрос 01</span><div class="meta-right"><span class="question-state">решай спокойно</span><span class="topic-pill" id="topic-pill">Основы</span></div></div>
           <div class="question-area">
             <h2 id="question-title">Загрузка вопроса...</h2>
             <pre class="code-block" id="code-block" hidden><code></code></pre>
@@ -70,4 +84,18 @@
           </div>
         </section>
 
-        <section class="result-card" id="
+        <section class="result-card" id="result-card" hidden>
+          <div class="result-confetti" aria-hidden="true">✦　✧　★</div>
+          <p class="kicker">Квест завершён</p>
+          <h2 id="result-title">Отличная работа!</h2>
+          <div class="score-circle"><strong id="score-value">0</strong><span>из 13</span></div>
+          <p id="result-message">Ты сделал первый шаг к большим программам.</p>
+          <div class="result-actions"><button class="next-button" id="restart-button" type="button">Пройти ещё раз <span>↻</span></button><button class="secondary-button" id="review-button" type="button">Посмотреть ошибки</button></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer container"><span>Python Quest</span><span>Учимся. Пробуем. Создаём.</span></footer>
+  </div>
+</body>
+</html>
