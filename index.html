@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8ff">
+  <meta name="description" content="Python Quest — дружелюбный тест по основам Python для детей.">
+  <title>Python Quest — учимся играя</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Python Quest">
+        <span class="brand-mark">Py</span>
+        <span><strong>Python Quest</strong><small>тренажёр для начинающих</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="streak" title="Серия правильных ответов">🔥 <b id="streak-value">0</b></span>
+        <button class="sound-button" id="sound-toggle" type="button" aria-label="Включить звуки">♫</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="intro container">
+        <div>
+          <p class="kicker"><span class="status-dot"></span> Уровень: первый код</p>
+          <h1>Проверь, как ты<br><em>дружишь с Python</em></h1>
+          <p class="intro-text">Небольшой квест по темам, которые вы уже прошли. Читай внимательно, выбирай ответ и собирай звёзды!</p>
+        </div>
+        
+      </section>
+
+      <section class="quiz-layout container" aria-label="Тест по Python">
+        <aside class="sidebar">
+          <div class="progress-card">
+            <div class="progress-top"><span>Твой прогресс</span><strong id="progress-label">0 / 12</strong></div>
+            <div class="progress-track"><span id="progress-bar"></span></div>
+            <p id="progress-message">Начнём маленький квест?</p>
+          </div>
+          <nav class="topic-nav" aria-label="Темы теста">
+            <p class="nav-label">Темы</p>
+            <button class="topic-button is-active" type="button" data-topic="all"><span>✦</span> Все темы <b>12</b></button>
+            <button class="topic-button" type="button" data-topic="basics"><span>▣</span> Основы <b>4</b></button>
+            <button class="topic-button" type="button" data-topic="loops"><span>↻</span> Циклы <b>3</b></button>
+            <button class="topic-button" type="button" data-topic="conditions"><span>◇</span> Условия <b>2</b></button>
+            <button class="topic-button" type="button" data-topic="turtle"><span>⌁</span> Turtle <b>1</b></button>
+            <button class="topic-button" type="button" data-topic="functions"><span>ƒ</span> Функции <b>2</b></button>
+          </nav>
+          <div class="tip-card"><span>💡</span><div><strong>Подсказка</strong><p>Ошибаться нормально — так код учится вместе с тобой.</p></div></div>
+        </aside>
+
+        <section class="quiz-card" id="quiz-card">
+          <div class="quiz-meta"><span class="question-number" id="question-number">Вопрос 01</span><span class="topic-pill" id="topic-pill">Основы</span></div>
+          <div class="question-area">
+            <h2 id="question-title">Загрузка вопроса...</h2>
+            <pre class="code-block" id="code-block" hidden><code></code></pre>
+          </div>
+          <div class="answers" id="answers" role="radiogroup" aria-label="Варианты ответа"></div>
+          <div class="quiz-footer">
+            <p class="feedback" id="feedback" aria-live="polite"></p>
+            <button class="next-button" id="next-button" type="button" disabled>Проверить ответ <span>→</span></button>
+          </div>
+        </section>
+
+        <section class="result-card" id="result-card" hidden>
+          <div class="result-confetti" aria-hidden="true">✦　✧　★</div>
+          <p class="kicker">Квест завершён</p>
+          <h2 id="result-title">Отличная работа!</h2>
+          <div class="score-circle"><strong id="score-value">0</strong><span>из 12</span></div>
+          <p id="result-message">Ты сделал первый шаг к большим программам.</p>
+          <div class="result-actions"><button class="next-button" id="restart-button" type="button">Пройти ещё раз <span>↻</span></button><button class="secondary-button" id="review-button" type="button">Посмотреть ошибки</button></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer container"><span>Python Quest</span><span>Учимся. Пробуем. Создаём.</span></footer>
+  </div>
+</body>
+</html>
