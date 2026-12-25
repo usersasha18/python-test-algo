@@ -36,6 +36,19 @@ const streakValue = $('#streak-value');
 const quizCard = $('#quiz-card');
 const resultCard = $('#result-card');
 const soundToggle = $('#sound-toggle');
+const successDialog = $('#success-dialog');
+const successDescription = $('#success-description');
+const successClose = $('#success-close');
+
+function showSuccess(message) {
+  successDescription.textContent = message;
+  if (!successDialog.open) successDialog.showModal();
+}
+successClose.addEventListener('click', () => successDialog.close());
+successDialog.addEventListener('click', (event) => {
+  if (event.target === successDialog) successDialog.close();
+});
+successDialog.addEventListener('close', () => nextButton.focus());
 
 function playTone(correct) {
   if (!state.sound) return;
@@ -120,6 +133,7 @@ function checkCode() {
     nextButton.innerHTML = state.index === state.questions.length - 1 ? 'Узнать результат <span>→</span>' : 'Следующее задание <span>→</span>';
     runCodeButton.disabled = true;
     playTone(true);
+    showSuccess(question.hint);
   } else {
     state.streak = 0;
     feedback.textContent = question.hint;
@@ -159,6 +173,7 @@ function checkAnswer() {
   $('.question-state').textContent = isCorrect ? 'готово' : 'разберём дальше';
   $('.progress-check').textContent = isCorrect ? '✓' : '↗';
   playTone(isCorrect);
+  if (isCorrect) showSuccess(question.hint);
   nextButton.innerHTML = state.index === state.questions.length - 1 ? 'Узнать результат <span>→</span>' : 'Следующий вопрос <span>→</span>';
   updateProgress();
 }
