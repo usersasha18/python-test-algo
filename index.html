@@ -26,7 +26,7 @@
       <section class="intro container">
         <div>
           <p class="kicker"><span class="status-dot"></span> Уровень: первый код</p>
-          <h1>Проверь, как ты<br><em>дружишь с Python</em></h1>
+          <h1 class="header-title">Проверь, как ты<br><em>дружишь с Python</em></h1>
           <p class="intro-text">Небольшой квест по темам, которые вы уже прошли. Читай внимательно, выбирай ответ и собирай звёзды!</p>
         </div>
         
@@ -58,24 +58,16 @@
             <pre class="code-block" id="code-block" hidden><code></code></pre>
           </div>
           <div class="answers" id="answers" role="radiogroup" aria-label="Варианты ответа"></div>
+          <section class="code-exercise" id="code-exercise" hidden aria-label="Редактор кода">
+            <label class="editor-label" for="code-editor">Твой код <span>Python · Turtle</span></label>
+            <div class="editor-wrap"><span class="editor-line" aria-hidden="true">1</span><textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-hint" placeholder="# Напиши решение здесь"></textarea></div>
+            <div class="editor-tools"><p id="editor-hint">Пиши команды Python — проверка найдёт нужные команды.</p><button class="run-code-button" id="run-code-button" type="button">▶ Проверить код</button></div>
+            <div class="code-result" id="code-result" aria-live="polite" hidden></div>
+          </section>
           <div class="quiz-footer">
             <p class="feedback" id="feedback" aria-live="polite"></p>
             <button class="next-button" id="next-button" type="button" disabled>Проверить ответ <span>→</span></button>
           </div>
         </section>
 
-        <section class="result-card" id="result-card" hidden>
-          <div class="result-confetti" aria-hidden="true">✦　✧　★</div>
-          <p class="kicker">Квест завершён</p>
-          <h2 id="result-title">Отличная работа!</h2>
-          <div class="score-circle"><strong id="score-value">0</strong><span>из 12</span></div>
-          <p id="result-message">Ты сделал первый шаг к большим программам.</p>
-          <div class="result-actions"><button class="next-button" id="restart-button" type="button">Пройти ещё раз <span>↻</span></button><button class="secondary-button" id="review-button" type="button">Посмотреть ошибки</button></div>
-        </section>
-      </section>
-    </main>
-
-    <footer class="footer container"><span>Python Quest</span><span>Учимся. Пробуем. Создаём.</span></footer>
-  </div>
-</body>
-</html>
+        <section class="result-card" id="

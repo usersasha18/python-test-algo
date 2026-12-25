@@ -8,8 +8,8 @@ const questions = [
   { topic: 'loops', label: 'Циклы', prompt: 'Что делает while?', options: ['Проверяет условие и повторяет код', 'Только печатает текст', 'Создаёт функцию', 'Рисует квадрат'], correct: 0, hint: 'while работает, пока условие истинно.' },
   { topic: 'conditions', label: 'Условия', prompt: 'Что напечатает программа?', code: 'age = 10\nif age < 12:\n    print("Привет!")', options: ['Пока!', 'Привет!', '10', 'Ошибка'], correct: 1, hint: '10 меньше 12, поэтому условие выполняется.' },
   { topic: 'conditions', label: 'Условия', prompt: 'Какое слово начинает проверку условия?', options: ['when', 'check', 'if', 'test'], correct: 2, hint: 'if переводится как «если».' },
-  { topic: 'turtle', label: 'Turtle', prompt: 'Какая команда turtle двигает черепашку вперёд?', code: 'import turtle\nturtle.forward(50)', options: ['Она пройдёт вперёд на 50 шагов', 'Она повернёт на 50 градусов', 'Она нарисует круг', 'Ничего не произойдёт'], correct: 0, hint: 'forward(50) двигает черепашку вперёд на 50 шагов.' },
-  { topic: 'turtle', label: 'Turtle', prompt: 'Какую фигуру нарисует этот код?', code: 'import turtle\nfor i in range(4):\n    turtle.forward(60)\n    turtle.right(90)', options: ['Треугольник', 'Квадрат', 'Круг', 'Прямую линию'], correct: 1, hint: 'Четыре одинаковые стороны и четыре поворота на 90° — это квадрат.' },
+  { topic: 'turtle', label: 'Turtle', kind: 'code', prompt: 'Напиши код, который подключает turtle и передвигает черепашку вперёд на 100 шагов.', hint: 'Нужны две команды: import turtle и turtle.forward(100).', checks: [/^import\s+turtle$/m, /turtle\s*\.\s*forward\s*\(\s*100\s*\)/] },
+  { topic: 'turtle', label: 'Turtle', kind: 'code', prompt: 'Нарисуй квадрат циклом: четыре раза пройти 60 шагов и повернуть направо на 90 градусов.', hint: 'Используй for i in range(4):, а внутри цикла — turtle.forward(60) и turtle.right(90).', checks: [/^import\s+turtle$/m, /for\s+\w+\s+in\s+range\s*\(\s*4\s*\)\s*:/, /turtle\s*\.\s*forward\s*\(\s*60\s*\)/, /turtle\s*\.\s*right\s*\(\s*90\s*\)/] },
   { topic: 'functions', label: 'Функции', prompt: 'Как объявить функцию в Python?', options: ['function hello():', 'def hello():', 'create hello():', 'fun hello():'], correct: 1, hint: 'def — специальное слово для создания функции.' },
   { topic: 'functions', label: 'Функции', prompt: 'Зачем нужны функции?', options: ['Чтобы переиспользовать набор команд', 'Чтобы выключить компьютер', 'Чтобы заменить числа', 'Чтобы удалить Python'], correct: 0, hint: 'Функцию можно вызвать много раз и не писать код заново.' }
 ];
@@ -20,6 +20,10 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const letters = ['A', 'Б', 'В', 'Г'];
 const questionTitle = $('#question-title');
 const codeBlock = $('#code-block');
+const codeExercise = $('#code-exercise');
+const codeEditor = $('#code-editor');
+const codeResult = $('#code-result');
+const runCodeButton = $('#run-code-button');
 const answers = $('#answers');
 const nextButton = $('#next-button');
 const feedback = $('#feedback');
@@ -57,10 +61,17 @@ function renderQuestion() {
   questionNumber.textContent = `Вопрос ${String(state.index + 1).padStart(2, '0')}`;
   topicPill.textContent = question.label;
   questionTitle.textContent = question.prompt;
-  codeBlock.hidden = !question.code;
+  const isCodeExercise = question.kind === 'code';
+  codeBlock.hidden = isCodeExercise || !question.code;
   codeBlock.querySelector('code').textContent = question.code || '';
+  codeExercise.hidden = !isCodeExercise;
+  codeEditor.value = '';
+  codeResult.hidden = true;
+  codeResult.textContent = '';
+  runCodeButton.disabled = false;
+  answers.hidden = isCodeExercise;
   answers.replaceChildren();
-  question.options.forEach((option, optionIndex) => {
+  question.options?.forEach((option, optionIndex) => {
     const button = document.createElement('button');
     button.className = 'answer';
     button.type = 'button';
@@ -86,6 +97,33 @@ function selectAnswer(index) {
     button.setAttribute('aria-checked', String(selected));
   });
   nextButton.disabled = false;
+}
+
+function checkCode() {
+  const question = state.questions[state.index];
+  const code = codeEditor.value.trim();
+  const passed = question.checks.every((check) => check.test(code));
+  codeResult.hidden = false;
+  codeResult.className = `code-result ${passed ? 'is-correct' : 'is-wrong'}`;
+  codeResult.textContent = passed ? '✓ Отлично! Решение подходит.' : 'Пока не получилось. Проверь подсказку и попробуй ещё раз.';
+  if (passed) {
+    state.score += 1;
+    state.streak += 1;
+    state.checked = true;
+    feedback.textContent = question.hint;
+    feedback.className = 'feedback success';
+    nextButton.disabled = false;
+    nextButton.innerHTML = state.index === state.questions.length - 1 ? 'Узнать результат <span>→</span>' : 'Следующее задание <span>→</span>';
+    runCodeButton.disabled = true;
+    playTone(true);
+  } else {
+    state.streak = 0;
+    feedback.textContent = question.hint;
+    feedback.className = 'feedback error';
+    playTone(false);
+  }
+  streakValue.textContent = state.streak;
+  updateProgress();
 }
 
 function checkAnswer() {
@@ -128,69 +166,4 @@ function showResult() {
   $('#score-value').textContent = state.score;
   const percent = state.score / state.questions.length;
   $('#result-title').textContent = percent >= .8 ? 'Супер результат!' : percent >= .5 ? 'Хорошая попытка!' : 'Продолжай пробовать!';
-  $('#result-message').textContent = percent >= .8 ? 'Ты уже уверенно ориентируешься в основах Python.' : 'Ошибки — это подсказки для следующего раунда. Повтори темы и попробуй ещё раз!';
-}
-
-function nextQuestion() {
-  if (!state.checked) {
-    checkAnswer();
-    return;
-  }
-  if (state.index === state.questions.length - 1) {
-    showResult();
-    return;
-  }
-  state.index += 1;
-  renderQuestion();
-}
-
-function setTopic(topic) {
-  $$('.topic-button').forEach((button) => button.classList.toggle('is-active', button.dataset.topic === topic));
-  state.questions = topic === 'all' ? [...questions] : questions.filter((question) => question.topic === topic);
-  state.index = 0;
-  state.score = 0;
-  state.streak = 0;
-  state.mistakes = [];
-  quizCard.hidden = false;
-  resultCard.hidden = true;
-  renderQuestion();
-}
-
-function restart() {
-  state.questions = [...questions];
-  state.index = 0;
-  state.score = 0;
-  state.streak = 0;
-  state.mistakes = [];
-  quizCard.hidden = false;
-  resultCard.hidden = true;
-  $$('.topic-button').forEach((button) => button.classList.toggle('is-active', button.dataset.topic === 'all'));
-  renderQuestion();
-}
-
-function reviewMistakes() {
-  if (!state.mistakes.length) {
-    $('#result-message').textContent = 'Ошибок нет — ты ответил правильно на все вопросы!';
-    return;
-  }
-  const firstMistake = state.mistakes[0];
-  state.questions = [firstMistake.question];
-  state.index = 0;
-  state.score = 0;
-  state.mistakes = [];
-  quizCard.hidden = false;
-  resultCard.hidden = true;
-  renderQuestion();
-}
-
-$$('.topic-button').forEach((button) => button.addEventListener('click', () => setTopic(button.dataset.topic)));
-nextButton.addEventListener('click', nextQuestion);
-$('#restart-button').addEventListener('click', restart);
-$('#review-button').addEventListener('click', reviewMistakes);
-soundToggle.addEventListener('click', () => {
-  state.sound = !state.sound;
-  soundToggle.classList.toggle('is-on', state.sound);
-  soundToggle.setAttribute('aria-label', state.sound ? 'Выключить звуки' : 'Включить звуки');
-});
-
-renderQuestion();
+  $('#result-message').textContent = percent >= .8 ? 'Ты уже уверенно ориентируешься в основах Python
